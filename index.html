@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4CB8B3">
+  <title>My Laundry - Masuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root { --teal:#4CB8B3; --blue:#2AA7C9; --ink:#1f2d2d; --muted:#6b7b7b; --line:#d9e6e5; --bg:#f2f8f8; --card:#fff; --err:#c0392b; }
+    @media (prefers-color-scheme: dark) {
+      :root { --ink:#e8f1f1; --muted:#9db0b0; --line:#2c3d3d; --bg:#0f1a1a; --card:#162424; --err:#ff8a7a; }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: Inter, system-ui, sans-serif; background: linear-gradient(160deg, var(--teal), var(--blue)); color: var(--ink);
+      display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 420px; background: var(--card); border-radius: 24px; padding: 36px 28px 28px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+    .brand { font-family: Pacifico, cursive; font-size: 2.2rem; text-align: center; color: var(--blue); margin: 0 0 6px; }
+    .sub { text-align: center; color: var(--muted); font-size: .9rem; margin: 0 0 26px; }
+    .tabs { display: flex; background: var(--bg); border-radius: 999px; padding: 4px; margin-bottom: 22px; }
+    .tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 999px; font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    label { display: block; font-size: .8rem; font-weight: 600; margin: 16px 0 6px; }
+    input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; background: var(--card); color: var(--ink); }
+    input:focus { outline: 2px solid var(--teal); border-color: var(--teal); }
+    .err { color: var(--err); font-size: .85rem; min-height: 1.2em; margin: 10px 0 0; }
+    .go { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .go:hover { filter: brightness(1.06); }
+    .hint { margin-top: 22px; padding: 14px 16px; background: var(--bg); border-radius: 12px; font-size: .78rem; color: var(--muted); line-height: 1.6; }
+    .hint b { color: var(--ink); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 class="brand">My Laundry</h1>
+    <p class="sub">Masuk sesuai peran kamu</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true">Masuk</button>
+      <button type="button" role="tab" id="tabReg" aria-selected="false">Daftar Pengguna</button>
+    </div>
+
+    <form id="formLogin" novalidate>
+      <label for="lUser">Username</label>
+      <input id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username">
+      <label for="lPass">Password</label>
+      <input id="lPass" type="password" autocomplete="current-password" placeholder="Masukkan password">
+      <p class="err" id="lErr" role="alert"></p>
+      <button class="go" type="submit">Masuk</button>
+      <div class="hint">
+        Akun contoh (demo):<br>
+        Super Admin: <b>superadmin</b> / <b>super123</b><br>
+        Admin: <b>admin</b> / <b>admin123</b><br>
+        Pengguna: <b>pengguna</b> / <b>user123</b>
+      </div>
+    </form>
+
+    <form id="formReg" class="hidden" novalidate>
+      <label for="rName">Nama lengkap</label>
+      <input id="rName" autocomplete="name" placeholder="Nama kamu">
+      <label for="rUser">Username</label>
+      <input id="rUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. budi_01">
+      <label for="rPass">Password</label>
+      <input id="rPass" type="password" autocomplete="new-password" placeholder="Minimal 4 karakter">
+      <p class="err" id="rErr" role="alert"></p>
+      <button class="go" type="submit">Daftar &amp; Masuk</button>
+    </form>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      // Sudah login? langsung ke halaman sesuai role
+      if (Auth.current()) { Auth.goHome(); return; }
+
+      var $ = function (s) { return document.querySelector(s); };
+      function tab(reg) {
+        $('#tabLogin').setAttribute('aria-selected', String(!reg));
+        $('#tabReg').setAttribute('aria-selected', String(reg));
+        $('#formLogin').classList.toggle('hidden', reg);
+        $('#formReg').classList.toggle('hidden', !reg);
+      }
+      $('#tabLogin').onclick = function () { tab(false); };
+      $('#tabReg').onclick = function () { tab(true); };
+
+      $('#formLogin').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var r = Auth.login($('#lUser').value, $('#lPass').value);
+        if (!r.ok) { $('#lErr').textContent = r.error; return; }
+        Auth.goHome();
+      });
+      $('#formReg').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var r = Auth.register($('#rName').value, $('#rUser').value, $('#rPass').value);
+        if (!r.ok) { $('#rErr').textContent = r.error; return; }
+        Auth.goHome();
+      });
+    })();
+  </script>
+</body>
+</html>

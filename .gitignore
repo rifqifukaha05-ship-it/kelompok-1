@@ -1,0 +1,12 @@
+# Database lokal (dibuat otomatis oleh server.js)
+laundry.db
+laundry.db-*
+*.db-journal
+
+node_modules/
+.env
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

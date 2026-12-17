@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Laundry - Database</title>
+<style>
+:root{--teal:#4CB8B3;--teal-d:#3B8E8A;--btn:#0040FF;--bg:#F7F7F7;--card:#fff;--ink:#1D1D1D;--muted:#6b6b6b;--line:#dde7e6;--code:#10201f;--codeink:#d6f3ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a1a;--card:#162424;--ink:#e8f1f1;--muted:#9db0b0;--line:#2c3d3d;--code:#0a1313;--codeink:#bfe9e4}}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--teal);color:#fff;padding:36px 20px;border-radius:0 0 32px 32px}
+.in{max-width:1040px;margin:0 auto;padding:0 20px}header .in{padding:0}
+h1{margin:0 0 6px;font-size:1.7rem}header p{margin:0;opacity:.95}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.2);padding:7px 14px;border-radius:999px;font-size:.85rem;font-weight:600}
+section{margin:36px 0}h2{font-size:1.25rem;margin:0 0 6px}.lead{color:var(--muted);margin:0 0 16px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(30,60,60,.07)}
+.t h3{margin:0;padding:12px 16px;background:var(--teal-d);color:#fff;font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
+.t h3 small{font-weight:400;opacity:.85}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+td:last-child{white-space:normal}tr:last-child td{border:0}
+.k{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:#c8d6ff;color:var(--btn)}.k.fk{background:#ffe3b8;color:#9a5b00}.k.u{background:#cdeedd;color:#0a7a35}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);color:var(--codeink);padding:18px;border-radius:14px;overflow-x:auto;font-size:.8rem;line-height:1.55;margin:0}
+.erd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;overflow-x:auto}
+.erd svg{min-width:760px;width:100%;height:auto;display:block}
+.box{fill:var(--card);stroke:var(--teal-d);stroke-width:1.5}.hd{fill:var(--teal-d)}.tx{fill:var(--ink);font:12px Inter,sans-serif}.th{fill:#fff;font:700 13px Inter,sans-serif}.ln{stroke:var(--muted);stroke-width:1.5;fill:none}.cd{fill:var(--muted);font:11px Inter,sans-serif}
+.note{background:var(--card);border-left:4px solid var(--teal);padding:14px 16px;border-radius:10px;font-size:.88rem}
+footer{color:var(--muted);text-align:center;font-size:.8rem;padding:10px 0 40px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header{padding:28px 16px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>My Laundry &middot; Database</h1>
+<p>Rancangan basis data untuk aplikasi Pengguna, Admin, dan Super Admin.</p>
+<nav><a href="#erd">Relasi (ERD)</a><a href="#tabel">Struktur Tabel</a><a href="#sql">Skrip SQL</a><a href="#data">Data Contoh</a><a href="#ls">Pemetaan localStorage</a><a href="#live">Data Langsung</a></nav>
+</div></header>
+
+<div class="in">
+<section id="erd">
+<h2>Relasi Antar Tabel</h2>
+<p class="lead">Tujuh tabel. Garis menunjukkan foreign key (1 &rarr; banyak).</p>
+<div class="erd"><svg viewBox="0 0 900 430" role="img" aria-label="Diagram relasi tabel">
+<g><rect class="box" x="20" y="20" width="190" height="120" rx="8"/><rect class="hd" x="20" y="20" width="190" height="28" rx="8"/><text class="th" x="34" y="39">users</text>
+<text class="tx" x="34" y="68">id (PK)</text><text class="tx" x="34" y="88">username</text><text class="tx" x="34" y="108">password_hash</text><text class="tx" x="34" y="128">name, role</text></g>
+<g><rect class="box" x="355" y="20" width="190" height="140" rx="8"/><rect class="hd" x="355" y="20" width="190" height="28" rx="8"/><text class="th" x="369" y="39">orders</text>
+<text class="tx" x="369" y="68">id (PK)</text><text class="tx" x="369" y="88">user_id (FK)</text><text class="tx" x="369" y="108">mitra_id (FK)</text><text class="tx" x="369" y="128">service_id (FK)</text><text class="tx" x="369" y="148">kg, total, status</text></g>
+<g><rect class="box" x="690" y="20" width="190" height="120" rx="8"/><rect class="hd" x="690" y="20" width="190" height="28" rx="8"/><text class="th" x="704" y="39">services</text>
+<text class="tx" x="704" y="68">id (PK)</text><text class="tx" x="704" y="88">nama</text><text class="tx" x="704" y="108">deskripsi</text><text class="tx" x="704" y="128">harga_per_kg</text></g>
+<g><rect class="box" x="355" y="260" width="190" height="120" rx="8"/><rect class="hd" x="355" y="260" width="190" height="28" rx="8"/><text class="th" x="369" y="279">order_steps</text>
+<text class="tx" x="369" y="308">id (PK)</text><text class="tx" x="369" y="328">order_id (FK)</text><text class="tx" x="369" y="348">tahap (1-4)</text><text class="tx" x="369" y="368">waktu</text></g>
+<g><rect class="box" x="20" y="260" width="190" height="120" rx="8"/><rect class="hd" x="20" y="260" width="190" height="28" rx="8"/><text class="th" x="34" y="279">mitra</text>
+<text class="tx" x="34" y="308">id (PK)</text><text class="tx" x="34" y="328">nama, hp</text><text class="tx" x="34" y="348">alamat</text><text class="tx" x="34" y="368">status</text></g>
+<g><rect class="box" x="690" y="260" width="190" height="120" rx="8"/><rect class="hd" x="690" y="260" width="190" height="28" rx="8"/><text class="th" x="704" y="279">admins</text>
+<text class="tx" x="704" y="308">id (PK)</text><text class="tx" x="704" y="328">nama, email</text><text class="tx" x="704" y="348">role, status</text><text class="tx" x="704" y="368">mitra_id (FK)</text></g>
+<path class="ln" d="M210 80H355"/><path class="ln" d="M545 80H690"/><path class="ln" d="M450 160V260"/><path class="ln" d="M115 260V200H400V160"/><path class="ln" d="M785 260V200H500V160" stroke-dasharray="5 4"/>
+<text class="cd" x="262" y="72">1 : N</text><text class="cd" x="600" y="72">N : 1</text><text class="cd" x="458" y="215">1 : 4</text><text class="cd" x="120" y="236">1 : N</text><text class="cd" x="790" y="236">N : 1 (opsional)</text>
+<text class="cd" x="20" y="415">settings (key, value) berdiri sendiri: pengaturan sistem.</text>
+</svg></div>
+</section>
+
+<section id="tabel">
+<h2>Struktur Tabel</h2>
+<p class="lead">Dirancang dari struktur data yang dipakai aplikasi saat ini.</p>
+<div class="grid">
+
+<div class="t"><h3>users <small>akun login</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>INT</td><td><span class="k">PK</span></td><td>Auto increment</td></tr>
+<tr><td>username</td><td>VARCHAR(40)</td><td><span class="k u">UNIQUE</span></td><td>Huruf kecil</td></tr>
+<tr><td>password_hash</td><td>VARCHAR(255)</td><td></td><td>Hash, bukan teks asli</td></tr>
+<tr><td>name</td><td>VARCHAR(100)</td><td></td><td>Nama lengkap</td></tr>
+<tr><td>role</td><td>ENUM</td><td></td><td>superadmin, admin, pengguna</td></tr>
+</table></div></div>
+
+<div class="t"><h3>services <small>layanan &amp; tarif</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>VARCHAR(20)</td><td><span class="k">PK</span></td><td>paket, cuci, setrika</td></tr>
+<tr><td>nama</td><td>VARCHAR(60)</td><td></td><td>Nama layanan</td></tr>
+<tr><td>deskripsi</td><td>VARCHAR(150)</td><td></td><td></td></tr>
+<tr><td>harga_per_kg</td><td>INT</td><td></td><td>Rupiah per kg</td></tr>
+</table></div></div>
+
+<div class="t"><h3>orders <small>pesanan</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>INT</td><td><span class="k">PK</span></td><td></td></tr>
+<tr><td>user_id</td><td>INT NULL</td><td><span class="k fk">FK</span></td><td>&rarr; users.id</td></tr>
+<tr><td>customer, phone</td><td>VARCHAR</td><td></td><td>Nama dan HP pelanggan (dari form pesanan)</td></tr>
+<tr><td>layanan_nama</td><td>VARCHAR(60)</td><td></td><td>Nama layanan sebagaimana tampil di aplikasi</td></tr>
+<tr><td>mitra_id</td><td>INT NULL</td><td><span class="k fk">FK</span></td><td>&rarr; mitra.id</td></tr>
+<tr><td>service_id</td><td>VARCHAR(20) NULL</td><td><span class="k fk">FK</span></td><td>&rarr; services.id</td></tr>
+<tr><td>kg</td><td>INT</td><td></td><td>Minimal 1</td></tr>
+<tr><td>total</td><td>INT</td><td></td><td>harga_per_kg &times; kg</td></tr>
+<tr><td>catatan</td><td>TEXT</td><td></td><td>Catatan pelanggan</td></tr>
+<tr><td>metode</td><td>VARCHAR(20)</td><td></td><td>Default qris</td></tr>
+<tr><td>status</td><td>ENUM</td><td></td><td>menunggu, diproses, siap, selesai</td></tr>
+<tr><td>note_status</td><td>VARCHAR(200)</td><td></td><td>Catatan admin</td></tr>
+<tr><td>created_at</td><td>DATETIME</td><td></td><td></td></tr>
+</table></div></div>
+
+<div class="t"><h3>order_steps <small>tahap pengerjaan</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>INT</td><td><span class="k">PK</span></td><td></td></tr>
+<tr><td>order_id</td><td>INT</td><td><span class="k fk">FK</span></td><td>&rarr; orders.id</td></tr>
+<tr><td>tahap</td><td>TINYINT</td><td><span class="k u">UNIQUE*</span></td><td>1 sampai 4 (unik per pesanan)</td></tr>
+<tr><td>waktu</td><td>DATETIME NULL</td><td></td><td>Kosong bila tahap belum selesai</td></tr>
+</table></div></div>
+
+<div class="t"><h3>mitra <small>data mitra laundry</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>INT</td><td><span class="k">PK</span></td><td></td></tr>
+<tr><td>nama</td><td>VARCHAR(100)</td><td></td><td></td></tr>
+<tr><td>hp</td><td>VARCHAR(20)</td><td></td><td></td></tr>
+<tr><td>alamat</td><td>VARCHAR(200)</td><td></td><td></td></tr>
+<tr><td>status</td><td>ENUM</td><td></td><td>Aktif, Nonaktif</td></tr>
+</table></div></div>
+
+<div class="t"><h3>admins <small>kelola admin / mitra</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>id</td><td>INT</td><td><span class="k">PK</span></td><td></td></tr>
+<tr><td>nama</td><td>VARCHAR(100)</td><td></td><td></td></tr>
+<tr><td>email</td><td>VARCHAR(120)</td><td><span class="k u">UNIQUE</span></td><td></td></tr>
+<tr><td>role</td><td>ENUM</td><td></td><td>Admin, Mitra</td></tr>
+<tr><td>status</td><td>ENUM</td><td></td><td>Aktif, Nonaktif</td></tr>
+<tr><td>mitra_id</td><td>INT NULL</td><td><span class="k fk">FK</span></td><td>&rarr; mitra.id</td></tr>
+</table></div></div>
+
+<div class="t"><h3>settings <small>pengaturan sistem</small></h3><div class="sc"><table>
+<tr><th>Kolom</th><th>Tipe</th><th>Kunci</th><th>Keterangan</th></tr>
+<tr><td>key</td><td>VARCHAR(40)</td><td><span class="k">PK</span></td><td>version, maintenanceMode, registrasi, minPass</td></tr>
+<tr><td>value</td><td>VARCHAR(100)</td><td></td><td>Nilai pengaturan</td></tr>
+</table></div></div>
+
+</div>
+<p class="note" style="margin-top:16px">Statistik di Super Admin (jumlah pesanan, pengguna, pendapatan per mitra) sebaiknya dihitung dengan query dari tabel <code>orders</code>, bukan disimpan sebagai kolom.</p>
+</section>
+
+<section id="sql">
+<h2>Skrip SQL (MySQL)</h2>
+<p class="lead">Siap dijalankan untuk membuat seluruh tabel dan data awal.</p>
+<pre>CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(40) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  role ENUM('superadmin','admin','pengguna') NOT NULL DEFAULT 'pengguna'
+);
+
+CREATE TABLE services (
+  id VARCHAR(20) PRIMARY KEY,
+  nama VARCHAR(60) NOT NULL,
+  deskripsi VARCHAR(150),
+  harga_per_kg INT NOT NULL
+);
+
+CREATE TABLE mitra (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  hp VARCHAR(20),
+  alamat VARCHAR(200),
+  status ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif'
+);
+
+CREATE TABLE admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  role ENUM('Admin','Mitra') NOT NULL,
+  status ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
+  mitra_id INT NULL,
+  FOREIGN KEY (mitra_id) REFERENCES mitra(id) ON DELETE SET NULL
+);
+
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  mitra_id INT NULL,
+  service_id VARCHAR(20) NULL,
+  customer VARCHAR(100),
+  phone VARCHAR(20),
+  layanan_nama VARCHAR(60),
+  kg INT NOT NULL CHECK (kg &gt;= 1),
+  total INT NOT NULL,
+  catatan TEXT,
+  metode VARCHAR(20) NOT NULL DEFAULT 'qris',
+  status ENUM('menunggu','diproses','siap','selesai') NOT NULL DEFAULT 'menunggu',
+  note_status VARCHAR(200),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (mitra_id) REFERENCES mitra(id) ON DELETE SET NULL,
+  FOREIGN KEY (service_id) REFERENCES services(id)
+);
+
+CREATE TABLE order_steps (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT NOT NULL,
+  tahap TINYINT NOT NULL CHECK (tahap BETWEEN 1 AND 4),
+  waktu DATETIME NULL,
+  UNIQUE (order_id, tahap),
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+CREATE TABLE settings (
+  `key` VARCHAR(40) PRIMARY KEY,
+  `value` VARCHAR(100) NOT NULL
+);
+
+INSERT INTO services VALUES
+ ('paket','Paket lengkap','Siap pakai rapi dan wangi',3000),
+ ('cuci','Cuci + Setrika','Dicuci bersih lalu dikeringkan',2500),
+ ('setrika','Setrika saja','Untuk pakaian yang sudah bersih',1500);</pre>
+</section>
+
+<section id="data">
+<h2>Data Contoh</h2>
+<p class="lead">Berasal dari data bawaan (seed) aplikasi.</p>
+<div class="grid">
+<div class="t"><h3>mitra</h3><div class="sc"><table>
+<tr><th>id</th><th>nama</th><th>hp</th><th>status</th></tr>
+<tr><td>1</td><td>Laundry Bersih Jaya</td><td>0812 3456 7890</td><td>Aktif</td></tr>
+<tr><td>2</td><td>Cuci Kilat Banyuwangi</td><td>0857 1122 3344</td><td>Aktif</td></tr>
+<tr><td>3</td><td>Wangi Laundry</td><td>0821 9988 7766</td><td>Aktif</td></tr>
+</table></div></div>
+<div class="t"><h3>admins</h3><div class="sc"><table>
+<tr><th>id</th><th>nama</th><th>email</th><th>role</th><th>status</th></tr>
+<tr><td>1</td><td>Adi</td><td>adi@mail.com</td><td>Admin</td><td>Aktif</td></tr>
+<tr><td>2</td><td>Laundry Bersih Jaya</td><td>bersihjaya@mail.com</td><td>Mitra</td><td>Aktif</td></tr>
+<tr><td>5</td><td>Laundry Kampus</td><td>kampus@mail.com</td><td>Mitra</td><td>Nonaktif</td></tr>
+</table></div></div>
+<div class="t"><h3>users</h3><div class="sc"><table>
+<tr><th>id</th><th>username</th><th>name</th><th>role</th></tr>
+<tr><td>1</td><td>superadmin</td><td>Super Admin</td><td>superadmin</td></tr>
+<tr><td>2</td><td>admin</td><td>Admin</td><td>admin</td></tr>
+<tr><td>3</td><td>pengguna</td><td>Pengguna</td><td>pengguna</td></tr>
+</table></div></div>
+<div class="t"><h3>orders</h3><div class="sc"><table>
+<tr><th>id</th><th>service</th><th>kg</th><th>total</th><th>status</th></tr>
+<tr><td>2</td><td>setrika</td><td>2</td><td>Rp 3.000</td><td>diproses</td></tr>
+<tr><td>5</td><td>cuci</td><td>4</td><td>Rp 10.000</td><td>selesai</td></tr>
+</table></div></div>
+</div>
+</section>
+
+<section id="ls">
+<h2>Pemetaan dari localStorage</h2>
+<p class="lead">Aplikasi saat ini masih menyimpan data di browser. Berikut padanannya di database.</p>
+<div class="t"><div class="sc"><table>
+<tr><th>Kunci localStorage</th><th>Tabel tujuan</th></tr>
+<tr><td>mylaundry.auth.users.v1</td><td>users</td></tr>
+<tr><td>mylaundry.auth.session.v1 / mylaundry.admin.session.v1</td><td>Diganti token / sesi server</td></tr>
+<tr><td>mylaundry.orders.v1 &amp; mylaundry.admin.orders.v1</td><td>orders + order_steps (digabung, satu sumber data)</td></tr>
+<tr><td>mylaundry.super.v1 &rarr; admins</td><td>admins</td></tr>
+<tr><td>mylaundry.super.v1 &rarr; data</td><td>mitra</td></tr>
+<tr><td>mylaundry.super.v1 &rarr; settings</td><td>settings</td></tr>
+</table></div></div>
+</section>
+<section id="live">
+<h2>Data Langsung dari Database</h2>
+<p class="lead">Terbaca dari <code>laundry.db</code> lewat server. Jalankan <code>node server.js</code> lalu buka halaman ini dari <code>http://localhost:3000/database.html</code>.</p>
+<p><button id="reload" style="border:0;background:var(--btn);color:#fff;font:inherit;font-weight:600;padding:9px 20px;border-radius:999px;cursor:pointer">Muat ulang</button> <span id="st" class="lead"></span></p>
+<div id="tables" class="grid"></div>
+</section>
+</div>
+<script>
+(function(){
+  var esc=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function render(d){
+    document.getElementById('tables').innerHTML=Object.keys(d).map(function(t){
+      var rows=d[t],cols=rows.length?Object.keys(rows[0]):[];
+      return '<div class="t"><h3>'+t+' <small>'+rows.length+' baris</small></h3><div class="sc">'+(rows.length?'<table><tr>'+cols.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+cols.map(function(c){return '<td>'+esc(r[c])+'</td>'}).join('')+'</tr>'}).join('')+'</table>':'<p class="lead" style="padding:14px 16px;margin:0">Belum ada data.</p>')+'</div></div>';
+    }).join('');
+  }
+  function load(){
+    var st=document.getElementById('st');st.textContent='Memuat...';
+    fetch('api/tables').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){render(d);st.textContent='Terhubung ke database.'}).catch(function(){st.textContent='Server belum aktif. Jalankan node server.js dahulu.'});
+  }
+  document.getElementById('reload').onclick=load;load();
+})();
+</script>
+<footer>My Laundry &middot; Rancangan Database v1.0</footer>
+</body>
+</html>
